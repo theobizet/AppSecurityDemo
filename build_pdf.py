@@ -4,6 +4,7 @@ Usage : python build_pdf.py
 Dependances : markdown-it-py, PyMuPDF, et Microsoft Edge (impression HTML -> PDF).
 Captures : les inserer dans le .md avec ![Legende](captures/fichier.png).
 """
+import itertools
 import re
 import subprocess
 import tempfile
@@ -59,7 +60,9 @@ tr { break-inside: avoid; }
 th, td { border: .5pt solid #999; padding: 1.5mm 2.5mm; text-align: left; }
 th { background: #e8edf3; }
 blockquote { margin: 4mm 0; padding: .5mm 4mm; border-left: 2pt solid #aaa; color: #333; }
-img { display: block; max-width: 100%; max-height: 110mm; margin: 3mm auto; border: .5pt solid #bbb; }
+img { display: block; max-width: 100%; max-height: 88mm; margin: 0 auto; border: .5pt solid #bbb; }
+figure { margin: 4mm 0 5mm; break-inside: avoid; }
+figcaption { text-align: center; font-size: 9.5pt; font-style: italic; margin-top: 1.5mm; text-wrap: balance; }
 """
 
 
@@ -70,6 +73,9 @@ def lire_corps():
     source = re.sub(r"^---$", "", source, flags=re.M)
     html = MarkdownIt("commonmark").enable("table").render(source)
     html = html.replace('<img src="', f'<img src="{RACINE.as_uri()}/')  # la page HTML est dans un dossier temporaire
+    figures = itertools.count(1)
+    html = re.sub(r'<p>(<img [^>]*alt="([^"]*)"[^>]*>)</p>',
+                  lambda m: f"<figure>{m[1]}<figcaption>Figure {next(figures)} – {m[2]}</figcaption></figure>", html)
     titres, chapitre, section = [], 0, 0
 
     def ancrer(m):

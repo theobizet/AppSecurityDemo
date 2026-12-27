@@ -35,8 +35,7 @@ et fiche des payloads dans
 > ⚠️ Application **volontairement vulnérable**, à usage **strictement local**.
 > Ne jamais l'exposer sur un réseau. Base jetable.
 
-## Rappel des livrables du TP
+## Compte rendu
 
-Au-delà du code, le sujet demande aussi un **compte rendu** des expérimentations
-(techniques testées, limites, protections en place et à mettre en œuvre) et un
-**résumé d'article** en français. Ces documents rédigés restent à ta charge.
+Les expérimentations (techniques testées, limites, protections) sont décrites dans
+[`compte-rendu.md`](compte-rendu.md). `python build_pdf.py` en génère la version PDF.

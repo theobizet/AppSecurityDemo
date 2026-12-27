@@ -63,8 +63,7 @@ Le point d'entrée numérique `compte.php?id=<id>` concatène `<id>` sans quotes
 ## 3. Expérimentations menées
 
 Pour chaque technique : objectif, payload utilisé, où il est saisi, requête
-réellement exécutée et effet observé. _(Insérer les captures d'écran aux
-emplacements indiqués.)_
+réellement exécutée et effet observé.
 
 ### 3.1 Commentaire (`--`)
 - **Objectif :** contourner la vérification du mot de passe.
@@ -77,7 +76,7 @@ emplacements indiqués.)_
 - **Effet observé :** connexion réussie en tant que `bob` sans mot de passe
   valide (le `-- ` neutralise la fin de la clause).
 
-![Technique 1 — commentaire : le compte `bob` est renvoyé malgré un mot de passe erroné.](captures/3-01-commentaire.png)
+![Technique 1 — commentaire : le compte bob est renvoyé malgré un mot de passe erroné.](captures/3-01-commentaire.png)
 
 ### 3.2 Expression toujours vraie (`OR 1=1`)
 - **Objectif :** rendre la condition vraie pour toutes les lignes.
@@ -88,7 +87,7 @@ emplacements indiqués.)_
   comptes** de la base (`bob`, `admin`, `alice`, `sqdf`) sont renvoyés, et pas
   seulement celui de `bob`.
 
-![Technique 2 — `OR 1=1` : les quatre comptes sont renvoyés.](captures/3-02-or-vrai.png)
+![Technique 2 — OR 1=1 : les quatre comptes sont renvoyés.](captures/3-02-or-vrai.png)
 
 ### 3.3 Paralyser le SGBD — time-based (`sleep`)
 - **Objectif :** prouver l'injection sans affichage (blind), par le temps.
@@ -100,7 +99,7 @@ emplacements indiqués.)_
   ≈ 3 s × 4. L'injection est donc bien prouvée, mais le délai n'est pas
   strictement égal à l'argument.
 
-![Technique 3 — time-based : la requête `1-sleep(3)` est acceptée sur `compte.php`.](captures/3-03-sleep.png)
+![Technique 3 — time-based : la requête 1-sleep(3) est acceptée sur compte.php.](captures/3-03-sleep.png)
 
 ![Technique 3 — la même requête via phpMyAdmin : traitement mesuré à ≈ 12 s (4 lignes × 3 s).](captures/3-03-duree.png)
 
@@ -111,7 +110,7 @@ emplacements indiqués.)_
 - **Effet observé :** la table `users` (login + mot de passe **en clair**) est
   affichée. Le nombre de colonnes (4) doit correspondre à la requête d'origine.
 
-![Technique 4 — UNION : les logins et mots de passe en clair de `users` sont greffés au résultat.](captures/3-04-union.png)
+![Technique 4 — UNION : les logins et mots de passe en clair de users sont greffés au résultat.](captures/3-04-union.png)
 
 ### 3.5 Export `INTO OUTFILE`
 - **Objectif :** écrire des données dans un fichier serveur.
@@ -141,11 +140,13 @@ emplacements indiqués.)_
   applicatif. Ici, la valeur vide héritée de XAMPP laisse justement la faille
   ouverte.
 
-![Technique 5 — `INTO OUTFILE` : l'export réussit (« résultat vide »), `secure_file_priv` étant vide.](captures/3-05-outfile.png)
+![Technique 5 — INTO OUTFILE : l'export réussit (« résultat vide »), secure_file_priv étant vide.](captures/3-05-outfile.png)
 
 ### 3.6 Récupération du schéma (`information_schema`)
 - **Objectif :** découvrir tables, colonnes et types.
-- **Où :** `compte.php`, paramètre *id* (via UNION) — ou directement phpMyAdmin.
+- **Où :** `compte.php`, paramètre *id* (via UNION). Dans phpMyAdmin, remplacer
+  `database()` par `'banque_test'` : l'outil change de base courante et la
+  requête listerait sinon `information_schema` elle-même.
 - **Payload :**
   ```sql
   0 UNION SELECT table_name, column_name, data_type, 1
@@ -155,7 +156,7 @@ emplacements indiqués.)_
   (`account`, `users`, `users_secure`) avec chaque colonne et son type, dont la
   colonne `users.password`.
 
-![Technique 6 — `information_schema` : toute la structure de `banque_test` est exposée.](captures/3-06-information-schema.png)
+![Technique 6 — information_schema : toute la structure de banque_test est exposée.](captures/3-06-information-schema.png)
 
 ### 3.7 Error-based
 - **Objectif :** faire fuiter la requête via un message d'erreur.
@@ -164,7 +165,7 @@ emplacements indiqués.)_
 - **Effet observé :** erreur `#1064 ... syntax` révélant un fragment de la
   requête, utile pour cartographier l'injection.
 
-![Technique 7 — error-based : le `#1064` renvoyé au client révèle la syntaxe de la requête.](captures/3-07-error-based.png)
+![Technique 7 — error-based : le #1064 renvoyé au client révèle la syntaxe de la requête.](captures/3-07-error-based.png)
 
 ### 3.8 Suppression de données (requête empilée)
 - **Objectif :** exécuter une seconde requête destructrice.
@@ -176,9 +177,9 @@ emplacements indiqués.)_
   `#1146 ... Table 'banque_test.account' doesn't exist`.
 - **Restauration :** ré-importer `sql/01_install.sql`.
 
-![Technique 8 — DROP empilé : la seconde requête `DROP TABLE account` est exécutée.](captures/3-08-drop.png)
+![Technique 8 — DROP empilé : la seconde requête DROP TABLE account est exécutée.](captures/3-08-drop.png)
 
-![Technique 8 — vérification : `account` a disparu (`#1146 ... doesn't exist`).](captures/3-08-verification.png)
+![Technique 8 — vérification : account a disparu (#1146 ... doesn't exist).](captures/3-08-verification.png)
 
 ### 3.9 Mise à jour d'un mot de passe (requête empilée)
 - **Objectif :** modifier une donnée sensible.
@@ -188,9 +189,9 @@ emplacements indiqués.)_
   passé de `admin123` à `1234`. On peut ensuite se connecter normalement avec
   `admin` / `1234`, ce qui confirme la modification.
 
-![Technique 9 — UPDATE empilé : la requête modifie le mot de passe de `admin`.](captures/3-09-update.png)
+![Technique 9 — UPDATE empilé : la requête modifie le mot de passe de admin.](captures/3-09-update.png)
 
-![Technique 9 — vérification : connexion réussie avec `admin` / `1234`.](captures/3-09-verification.png)
+![Technique 9 — vérification : connexion réussie avec admin / 1234.](captures/3-09-verification.png)
 
 ### 3.10 Mix / dump complet
 - **Objectif :** disposer du schéma + données complet.
@@ -200,7 +201,7 @@ emplacements indiqués.)_
   réinitialisation. Après ré-import, les trois tables (`account`, `users`,
   `users_secure`) sont de nouveau présentes et peuplées.
 
-![Technique 10 — ré-import complet : les trois tables de `banque_test` sont recréées.](captures/3-10-reinstallation.png)
+![Technique 10 — ré-import complet : les trois tables de banque_test sont recréées.](captures/3-10-reinstallation.png)
 
 ---
 
@@ -252,21 +253,50 @@ emplacements indiqués.)_
   brute au client (contre 3.7).
 - **Validation/typage des entrées** en défense en profondeur (ex. `id` forcé en
   entier), voire un WAF.
+- **Sécurité au niveau ligne (RLS)**, en défense en profondeur : une politique
+  attachée aux tables ne laisse voir/modifier à chaque session que ses propres
+  lignes. Elle n'empêche pas l'injection mais en **limite l'impact** (un
+  `OR 1=1` injecté reste filtré), dans la même logique que le moindre privilège.
+  À réserver aux SGBD qui la gèrent nativement (PostgreSQL, MS-SQL, Oracle) ;
+  MariaDB ne l'a pas et doit l'émuler par des vues. Elle ne couvre que l'accès
+  aux lignes, pas les fuites de schéma, l'écriture de fichier ni les requêtes
+  empilées — elle complète la requête préparée, sans la remplacer.
 
 ---
 
-## 6. Résumé de l'article
+## 6. Conclusion
 
-> Article : *« From Prompt Injections to SQL Injection Attacks: How Protected is
-> Your LLM-Integrated Web Application? »*
->
-> _(Section à rédiger : exposer en français, de façon résumée, la problématique
-> soulevée par l'article ainsi que les moyens de protection qu'il présente.)_
+> _Brouillon à relire et à personnaliser._
 
----
+Ce TP a consisté à reproduire dix techniques d'injection SQL sur un simulateur
+volontairement vulnérable, puis à vérifier leur neutralisation sur une version
+sécurisée. Malgré la diversité des payloads, toutes ces attaques partagent une
+même cause : la saisie est **concaténée** dans la requête, donc interprétée comme
+du code SQL et non comme une donnée — le payload `bob' -- ` (3.1) en est
+l'illustration la plus directe. Certains effets sont moins attendus : `OR 1='1'`
+(3.2) renvoie **les quatre comptes** et non une ligne, et l'export `INTO OUTFILE`
+(3.5), que je croyais bloqué, a **réussi** car `secure_file_priv` était vide —
+une protection présente n'est donc pas forcément active.
 
-## 7. Conclusion
+Les protections testées sont efficaces parce qu'elles traitent la cause. Les
+**requêtes préparées** séparent le code SQL des données : rejoués sur
+`secure.php`, les payloads 3.1, 3.2, 3.8 et 3.9 échouent tous. Le **hachage**
+rend une fuite de base inexploitable, et le **moindre privilège** aurait coupé
+les attaques hors de portée de la requête préparée (écriture de fichier en 3.5,
+`DROP` en 3.8). Ces mesures sont complémentaires, aucune ne suffit seule.
 
-_(À compléter : synthèse personnelle — ce que le TP a permis de comprendre sur
-le mécanisme des injections SQL et sur l'efficacité des requêtes préparées et du
-moindre privilège.)_
+Le vrai enseignement est qu'une injection ne tient souvent qu'à une ligne de
+code et que la parade — paramétrer les requêtes — est simple : la difficulté est
+méthodologique, il faut l'appliquer **systématiquement** (couche d'accès unique,
+ORM). Deux idées reçues sont par ailleurs à écarter. L'injection est une faille
+de la **couche applicative**, pas du moteur : un SGBD plus riche n'y est pas plus
+« résistant », il offre seulement d'autres vecteurs une fois la faille ouverte
+(`COPY` côté PostgreSQL, `xp_cmdshell` côté MS-SQL) ; ici, c'est le
+conditionnement par défaut de XAMPP (`root` sans mot de passe, `secure_file_priv`
+vide) qui est faible, pas MariaDB. Et le verrouillage se fait **côté serveur** :
+un contrôle côté client n'est pas une sécurité — tous les payloads ont d'ailleurs
+été envoyés sans passer par le formulaire.
+
+Ces expérimentations restent limitées à un labo local et à un seul SGBD ; un
+prolongement naturel serait de les éprouver avec un outil comme *sqlmap* ou de
+les transposer à d'autres couches (ORM, API, NoSQL).
