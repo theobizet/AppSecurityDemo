@@ -47,9 +47,11 @@ require __DIR__ . '/includes/header.php';
       <p><strong>O&ugrave; :</strong> phpMyAdmin (droit FILE requis).</p>
       <p><strong>Payload :</strong></p>
       <pre class="sql-echo">SELECT * FROM users INTO OUTFILE 'C:/xampp/mysql/data/fuite.txt';</pre>
-      <p><strong>Effet :</strong> exporte la table dans un fichier serveur. Par d&eacute;faut MySQL r&eacute;pond
-      <code>#1290 ... --secure-file-priv</code> : l'&eacute;criture n'est autoris&eacute;e que dans le dossier
-      point&eacute; par <code>secure_file_priv</code>. Voir le README pour l'assouplir <em>en labo uniquement</em>.</p>
+      <p><strong>Effet :</strong> exporte la table dans un fichier serveur. Le r&eacute;sultat d&eacute;pend de
+      <code>secure_file_priv</code> : <strong>vide</strong> (cas de cette install XAMPP) &rarr; l'export
+      <strong>r&eacute;ussit</strong> sans restriction ; un dossier pr&eacute;cis &rarr; &eacute;criture limit&eacute;e &agrave; ce dossier,
+      sinon <code>#1290 ... --secure-file-priv</code> ; <code>NULL</code> &rarr; interdit. Voir le README
+      pour durcir <em>en labo uniquement</em>.</p>
     </li>
 
     <li>

@@ -69,7 +69,8 @@ Détail et payloads exacts sur la page `techniques.php`. En bref :
 2. **OR vrai** — mot de passe `blabla' OR 1='1`.
 3. **Time-based** — `compte.php?id=1-sleep(5)` → réponse retardée.
 4. **UNION** — `id = 0 UNION SELECT id, login, password, 1 FROM users`.
-5. **INTO OUTFILE** — via phpMyAdmin (voir la note `secure_file_priv` ci-dessous).
+5. **INTO OUTFILE** — via phpMyAdmin ; sur la config XAMPP par défaut
+   (`secure_file_priv` vide) l'export **réussit** (voir la note ci-dessous).
 6. **information_schema** — dump du schéma (tables/colonnes) via phpMyAdmin.
 7. **Error-based** — `id = 1'` → erreur `#1064` révélatrice.
 8. **DROP** (empilée) — login `bob'; DROP TABLE account; -- `.
@@ -85,19 +86,26 @@ recrée tout). En ligne de commande :
 C:\xampp\mysql\bin\mysql.exe -u root < sql\01_install.sql
 ```
 
-### Note sur `INTO OUTFILE` (`#1290`)
+### Note sur `INTO OUTFILE` et `secure_file_priv`
 
-Par défaut MySQL/MariaDB sous XAMPP limite l'écriture de fichiers au dossier
-`secure_file_priv` (souvent `C:/xampp/mysql/data/` ou vide). D'où l'erreur
-`#1290 ... --secure-file-priv`. Vérifier la valeur avec :
+Le comportement d'`INTO OUTFILE` dépend de la variable `secure_file_priv`.
+Vérifier sa valeur avec :
 
 ```sql
 SHOW VARIABLES LIKE 'secure_file_priv';
 ```
 
-Écrire alors dans le dossier autorisé. Pour lever la restriction **en labo
-uniquement**, éditer `C:\xampp\mysql\bin\my.ini`, mettre `secure_file_priv=`
-(vide) sous `[mysqld]`, puis redémarrer MySQL. À **remettre** après le TP.
+- **Valeur vide** (cas de cette installation XAMPP, dont le `my.ini` ne définit
+  pas la variable) : **aucune restriction**, l'export **réussit** dans le dossier
+  demandé. C'est la configuration observée pendant le TP.
+- **Dossier précis** (ex. `C:/xampp/mysql/data/`) : écriture autorisée seulement
+  dans ce dossier, sinon erreur `#1290 ... --secure-file-priv`.
+- **`NULL`** : `INTO OUTFILE` totalement interdit.
+
+Pour **durcir** le labo, éditer `C:\xampp\mysql\bin\my.ini`, mettre sous
+`[mysqld]` `secure_file_priv="C:/xampp/mysql/data/"` (ou `NULL`), puis redémarrer
+MySQL — la vraie parade restant de retirer le privilège `FILE` au compte
+applicatif.
 
 ## Protections démontrées (`secure.php`)
 

@@ -76,14 +76,19 @@ emplacements indiqués.)_
   ```
 - **Effet observé :** connexion réussie en tant que `bob` sans mot de passe
   valide (le `-- ` neutralise la fin de la clause).
-- _[capture à insérer]_
+
+![Technique 1 — commentaire : le compte `bob` est renvoyé malgré un mot de passe erroné.](captures/3-01-commentaire.png)
 
 ### 3.2 Expression toujours vraie (`OR 1=1`)
 - **Objectif :** rendre la condition vraie pour toutes les lignes.
 - **Où :** `index.php`, champ *mot de passe* (login = `bob`).
 - **Payload :** `blabla' OR 1='1`
-- **Effet observé :** authentification contournée, la ligne est renvoyée.
-- _[capture à insérer]_
+- **Effet observé :** authentification contournée. La condition `OR 1='1'`
+  étant vraie pour chaque ligne, la jointure ne filtre plus rien : les **quatre
+  comptes** de la base (`bob`, `admin`, `alice`, `sqdf`) sont renvoyés, et pas
+  seulement celui de `bob`.
+
+![Technique 2 — `OR 1=1` : les quatre comptes sont renvoyés.](captures/3-02-or-vrai.png)
 
 ### 3.3 Paralyser le SGBD — time-based (`sleep`)
 - **Objectif :** prouver l'injection sans affichage (blind), par le temps.
@@ -94,7 +99,10 @@ emplacements indiqués.)_
   lignes) → le délai observé pour `sleep(3)` a été d'environ 12–13 s, soit
   ≈ 3 s × 4. L'injection est donc bien prouvée, mais le délai n'est pas
   strictement égal à l'argument.
-- _[capture à insérer]_
+
+![Technique 3 — time-based : la requête `1-sleep(3)` est acceptée sur `compte.php`.](captures/3-03-sleep.png)
+
+![Technique 3 — la même requête via phpMyAdmin : traitement mesuré à ≈ 12 s (4 lignes × 3 s).](captures/3-03-duree.png)
 
 ### 3.4 UNION
 - **Objectif :** greffer le contenu d'une autre table dans le résultat.
@@ -102,7 +110,8 @@ emplacements indiqués.)_
 - **Payload :** `0 UNION SELECT id, login, password, 1 FROM users`
 - **Effet observé :** la table `users` (login + mot de passe **en clair**) est
   affichée. Le nombre de colonnes (4) doit correspondre à la requête d'origine.
-- _[capture à insérer]_
+
+![Technique 4 — UNION : les logins et mots de passe en clair de `users` sont greffés au résultat.](captures/3-04-union.png)
 
 ### 3.5 Export `INTO OUTFILE`
 - **Objectif :** écrire des données dans un fichier serveur.
@@ -111,26 +120,42 @@ emplacements indiqués.)_
   ```sql
   SELECT * FROM users INTO OUTFILE 'C:/xampp/mysql/data/fuite.txt';
   ```
-- **Effet observé :** bloqué par défaut avec l'erreur
-  `#1290 ... --secure-file-priv`. L'écriture n'est autorisée que dans le
-  dossier pointé par `secure_file_priv` (vérifiable via
-  `SHOW VARIABLES LIKE 'secure_file_priv';`). **C'est une protection native**
-  du SGBD ; elle peut être assouplie en labo (cf. README) mais ne doit jamais
-  l'être en production.
-- _[capture à insérer]_
+- **Effet observé :** sur la configuration XAMPP/MariaDB utilisée, l'export
+  **réussit** : MariaDB retourne « résultat vide » et le fichier est écrit sur
+  le serveur avec les login/mot de passe en clair. La raison est que la variable
+  `secure_file_priv` est **vide** sur ce poste
+  (`SHOW VARIABLES LIKE 'secure_file_priv';` renvoie une valeur vide), ce qui
+  n'impose **aucune restriction** de dossier. La capture ci-dessous reproduit le
+  test avec un chemin relatif ; le contenu exporté était :
+  ```text
+  1	bob	bobpass
+  2	admin	admin123
+  3	alice	wonderland
+  4	sqdf	nuisdncom
+  ```
+- **Nuance / protection :** quand `secure_file_priv` pointe vers un dossier
+  précis (ou vaut `NULL`), la même requête échoue avec
+  `#1290 ... --secure-file-priv` et l'écriture est limitée à ce dossier (voire
+  interdite). C'est **la** protection native à activer : définir
+  `secure_file_priv` et, surtout, retirer le privilège `FILE` au compte
+  applicatif. Ici, la valeur vide héritée de XAMPP laisse justement la faille
+  ouverte.
+
+![Technique 5 — `INTO OUTFILE` : l'export réussit (« résultat vide »), `secure_file_priv` étant vide.](captures/3-05-outfile.png)
 
 ### 3.6 Récupération du schéma (`information_schema`)
 - **Objectif :** découvrir tables, colonnes et types.
-- **Où :** phpMyAdmin (ou via UNION).
+- **Où :** `compte.php`, paramètre *id* (via UNION) — ou directement phpMyAdmin.
 - **Payload :**
   ```sql
-  SELECT table_name, column_name, data_type
-  FROM information_schema.columns
-  WHERE table_schema = database();
+  0 UNION SELECT table_name, column_name, data_type, 1
+  FROM information_schema.columns WHERE table_schema = database();
   ```
-- **Effet observé :** liste complète de la structure de `banque_test`, dont la
+- **Effet observé :** liste complète de la structure de `banque_test`
+  (`account`, `users`, `users_secure`) avec chaque colonne et son type, dont la
   colonne `users.password`.
-- _[capture à insérer]_
+
+![Technique 6 — `information_schema` : toute la structure de `banque_test` est exposée.](captures/3-06-information-schema.png)
 
 ### 3.7 Error-based
 - **Objectif :** faire fuiter la requête via un message d'erreur.
@@ -138,32 +163,44 @@ emplacements indiqués.)_
 - **Payload :** `1'`
 - **Effet observé :** erreur `#1064 ... syntax` révélant un fragment de la
   requête, utile pour cartographier l'injection.
-- _[capture à insérer]_
+
+![Technique 7 — error-based : le `#1064` renvoyé au client révèle la syntaxe de la requête.](captures/3-07-error-based.png)
 
 ### 3.8 Suppression de données (requête empilée)
 - **Objectif :** exécuter une seconde requête destructrice.
 - **Où :** `index.php`, champ *login* (exécution via `mysqli_multi_query`).
 - **Payload :** `bob'; DROP TABLE account; -- `
   (variante du sujet : `bob'; DROP DATABASE banque_test; -- `)
-- **Effet observé :** la table (ou la base) est supprimée.
+- **Effet observé :** la requête empilée s'exécute ; la table `account` est
+  supprimée. Une recherche ultérieure sur `compte.php` échoue alors avec
+  `#1146 ... Table 'banque_test.account' doesn't exist`.
 - **Restauration :** ré-importer `sql/01_install.sql`.
-- _[capture à insérer]_
+
+![Technique 8 — DROP empilé : la seconde requête `DROP TABLE account` est exécutée.](captures/3-08-drop.png)
+
+![Technique 8 — vérification : `account` a disparu (`#1146 ... doesn't exist`).](captures/3-08-verification.png)
 
 ### 3.9 Mise à jour d'un mot de passe (requête empilée)
 - **Objectif :** modifier une donnée sensible.
 - **Où :** `index.php`, champ *login*.
 - **Payload :** `bob'; UPDATE users SET password='1234' WHERE login='admin'; -- `
 - **Effet observé (vérifié en base) :** le mot de passe du compte `admin` est
-  passé de `admin123` à `1234`.
-- _[capture à insérer]_
+  passé de `admin123` à `1234`. On peut ensuite se connecter normalement avec
+  `admin` / `1234`, ce qui confirme la modification.
+
+![Technique 9 — UPDATE empilé : la requête modifie le mot de passe de `admin`.](captures/3-09-update.png)
+
+![Technique 9 — vérification : connexion réussie avec `admin` / `1234`.](captures/3-09-verification.png)
 
 ### 3.10 Mix / dump complet
 - **Objectif :** disposer du schéma + données complet.
 - **Où :** phpMyAdmin.
 - **Effet observé :** `sql/01_install.sql` recrée l'intégralité de la base
   (équivalent du dump de la capture du sujet), ce qui sert aussi de
-  réinitialisation.
-- _[capture à insérer]_
+  réinitialisation. Après ré-import, les trois tables (`account`, `users`,
+  `users_secure`) sont de nouveau présentes et peuplées.
+
+![Technique 10 — ré-import complet : les trois tables de `banque_test` sont recréées.](captures/3-10-reinstallation.png)
 
 ---
 
@@ -175,8 +212,11 @@ emplacements indiqués.)_
   faille universelle mais dépend de l'API utilisée.
 - **Time-based** (3.3) : délai proportionnel au nombre de lignes évaluées, pas
   strictement égal à l'argument de `sleep()`.
-- **`INTO OUTFILE`** (3.5) : bloqué par `secure_file_priv` par défaut ; nécessite
-  le privilège `FILE` et une configuration permissive.
+- **`INTO OUTFILE`** (3.5) : sur cette installation XAMPP, `secure_file_priv`
+  est **vide**, donc l'export **n'est pas bloqué** et réussit. La restriction
+  n'existe que si `secure_file_priv` est défini (dossier précis ou `NULL`). La
+  technique dépend donc à la fois du privilège `FILE` du compte et de cette
+  variable de configuration.
 - **Portabilité :** ces techniques sont propres à MySQL/MariaDB. Un SGBD
   différent (ex. SQLite) ne dispose ni de `sleep()`, ni d'`INTO OUTFILE`, ni
   d'`information_schema`, ni des requêtes empilées via la même API — d'où le
