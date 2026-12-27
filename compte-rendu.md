@@ -266,8 +266,6 @@ réellement exécutée et effet observé.
 
 ## 6. Conclusion
 
-> _Brouillon à relire et à personnaliser._
-
 Ce TP a consisté à reproduire dix techniques d'injection SQL sur un simulateur
 volontairement vulnérable, puis à vérifier leur neutralisation sur une version
 sécurisée. Malgré la diversité des payloads, toutes ces attaques partagent une
