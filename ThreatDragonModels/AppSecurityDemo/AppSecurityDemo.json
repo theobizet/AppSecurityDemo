@@ -1,0 +1,1202 @@
+{
+ "version": "2.6.2",
+ "summary": {
+  "title": "AppSecurityDemo",
+  "owner": "Théo BIZET",
+  "id": 0,
+  "description": "Dépôt de TP avec deux applications : un gestionnaire de projet Flask/SQLite (connexion, rôles, salaires) et un simulateur d'injection SQL PHP/MariaDB volontairement vulnérable. Usage local."
+ },
+ "detail": {
+  "contributors": [],
+  "diagrams": [
+   {
+    "id": 0,
+    "title": "1 - Appli Flask",
+    "diagramType": "STRIDE",
+    "placeholder": "New STRIDE diagram description",
+    "description": "Gestionnaire de projet",
+    "thumbnail": "./public/content/images/thumbnail.stride.jpg",
+    "version": "2.6.2",
+    "cells": [
+     {
+      "shape": "trust-boundary-curve",
+      "width": 200,
+      "height": 100,
+      "zIndex": -1,
+      "connector": "smooth",
+      "data": {
+       "type": "tm.Boundary",
+       "name": "Navigateur / Serveur",
+       "description": "",
+       "isTrustBoundary": true,
+       "hasOpenThreats": false
+      },
+      "labels": [
+       "Navigateur / Serveur"
+      ],
+      "id": "6aff5051-ac28-5507-b4c9-239cb11373d3",
+      "source": {
+       "x": 260,
+       "y": 40
+      },
+      "target": {
+       "x": 260,
+       "y": 540
+      }
+     },
+     {
+      "position": {
+       "x": 100,
+       "y": 150
+      },
+      "size": {
+       "width": 112,
+       "height": 60
+      },
+      "attrs": {
+       "text": {
+        "text": "Employé"
+       },
+       "body": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "strokeDasharray": null
+       }
+      },
+      "visible": true,
+      "shape": "actor",
+      "id": "b134412e-8d89-57b3-8dab-bf794475448d",
+      "zIndex": 2,
+      "data": {
+       "type": "tm.Actor",
+       "name": "Employé",
+       "description": "",
+       "outOfScope": false,
+       "isTrustBoundary": false,
+       "reasonOutOfScope": "",
+       "hasOpenThreats": false,
+       "threats": [],
+       "providesAuthentication": false
+      }
+     },
+     {
+      "position": {
+       "x": 100,
+       "y": 370
+      },
+      "size": {
+       "width": 112,
+       "height": 60
+      },
+      "attrs": {
+       "text": {
+        "text": "Manager"
+       },
+       "body": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "strokeDasharray": null
+       }
+      },
+      "visible": true,
+      "shape": "actor",
+      "id": "68c3d37f-98af-56fe-8d4e-bbb670ac7fbb",
+      "zIndex": 2,
+      "data": {
+       "type": "tm.Actor",
+       "name": "Manager",
+       "description": "",
+       "outOfScope": false,
+       "isTrustBoundary": false,
+       "reasonOutOfScope": "",
+       "hasOpenThreats": false,
+       "threats": [],
+       "providesAuthentication": false
+      }
+     },
+     {
+      "position": {
+       "x": 540,
+       "y": 240
+      },
+      "size": {
+       "width": 100,
+       "height": 100
+      },
+      "attrs": {
+       "text": {
+        "text": "Appli Flask"
+       },
+       "body": {
+        "stroke": "red",
+        "strokeWidth": 2.5,
+        "strokeDasharray": null
+       }
+      },
+      "visible": true,
+      "shape": "process",
+      "id": "eb0340f7-055f-5186-9dae-39dbff8cab1f",
+      "zIndex": 2,
+      "data": {
+       "type": "tm.Process",
+       "name": "Appli Flask",
+       "description": "app/app.py",
+       "outOfScope": false,
+       "isTrustBoundary": false,
+       "reasonOutOfScope": "",
+       "hasOpenThreats": true,
+       "threats": [
+        {
+         "id": "38cd05b5-b494-5f47-95f0-27253a72278b",
+         "title": "Cookie de session falsifiable",
+         "status": "Open",
+         "severity": "Critical",
+         "type": "Usurpation d'identité",
+         "description": "app.py:16 : sans variable FLASK_SECRET_KEY, la clé vaut dev-secret-change-me, visible dans le dépôt public. Testé : un cookie signé avec cette clé donne l'accès manager et tous les salaires, sans mot de passe.",
+         "mitigation": "À faire : supprimer la valeur par défaut, refuser de démarrer sans clé, générer une clé aléatoire (secrets.token_hex).",
+         "modelType": "STRIDE",
+         "new": false,
+         "number": 1,
+         "score": ""
+        },
+        {
+         "id": "07e111db-7c21-58ef-afc8-3e2ac9e588f9",
+         "title": "Force brute sur la connexion",
+         "status": "Open",
+         "severity": "High",
+         "type": "Usurpation d'identité",
+         "description": "app.py:102-121 : aucune limite de tentatives. Testé : 30 échecs de suite sans blocage, puis connexion acceptée.",
+         "mitigation": "À faire : limiter les tentatives par compte et par IP (Flask-Limiter), délai progressif.",
+         "modelType": "STRIDE",
+         "new": false,
+         "number": 2,
+         "score": ""
+        },
+        {
+         "id": "bc692a24-8aca-51bf-8913-7054f10a166c",
+         "title": "Comptes de démo affichés sur la page de connexion",
+         "status": "Open",
+         "severity": "High",
+         "type": "Usurpation d'identité",
+         "description": "login.html:14-20 : identifiants visibles par tous, dont deux managers. Voulu pour la démo, inacceptable ailleurs.",
+         "mitigation": "À faire : retirer ces comptes et ce texte de toute version hors labo.",
+         "modelType": "STRIDE",
+         "new": false,
+         "number": 3,
+         "score": ""
+        },
+        {
+         "id": "4c9189e8-2198-5b1d-90d9-3f9781ce4364",
+         "title": "Mode debug activé",
+         "status": "Open",
+         "severity": "High",
+         "type": "Élévation de privilège",
+         "description": "app.py:249 : debug=True active le débogueur Werkzeug, qui affiche le code en cas d'erreur et offre une console Python protégée par un simple PIN. Risque limité tant que le serveur écoute sur 127.0.0.1.",
+         "mitigation": "À faire : debug piloté par variable d'environnement, désactivé par défaut, et serveur WSGI en production.",
+         "modelType": "STRIDE",
+         "new": false,
+         "number": 4,
+         "score": ""
+        },
+        {
+         "id": "c3c42b3f-b13c-501f-ae59-57494d9c0d79",
+         "title": "Énumération des comptes par le temps de réponse",
+         "status": "Open",
+         "severity": "Medium",
+         "type": "Divulgation d'information",
+         "description": "app.py:115 : le hachage n'est calculé que si le compte existe. Testé : environ 120 ms pour un compte existant, 1 ms sinon.",
+         "mitigation": "À faire : vérifier un hachage factice quand le compte n'existe pas.",
+         "modelType": "STRIDE",
+         "new": false,
+         "number": 5,
+         "score": ""
+        },
+        {
+         "id": "ab2994dd-bab0-5327-818e-7e3331b56f2c",
+         "title": "Aucune journalisation des connexions",
+         "status": "Open",
+         "severity": "Medium",
+         "type": "Répudiation",
+         "description": "Aucun journal applicatif des connexions, des échecs ou des consultations de salaires : impossible de prouver qui a fait quoi.",
+         "mitigation": "À faire : journaliser connexions, échecs et accès aux données sensibles.",
+         "modelType": "STRIDE",
+         "new": false,
+         "number": 6,
+         "score": ""
+        },
+        {
+         "id": "4e2ebd5f-e8d0-5e10-9faf-18bcd639a2e2",
+         "title": "Accès aux données d'un autre employé",
+         "status": "Mitigated",
+         "severity": "High",
+         "type": "Élévation de privilège",
+         "description": "Un employé change l'identifiant dans l'URL /employees/<id> pour lire le salaire d'un collègue.",
+         "mitigation": "En place (app.py:85-94 et 203-204) : rôle relu en base à chaque requête. Testé : 403 pour un employé sur la fiche d'un collègue et sur la liste.",
+         "modelType": "STRIDE",
+         "new": false,
+         "number": 7,
+         "score": ""
+        },
+        {
+         "id": "3d1230e8-9799-512a-b986-9b28ae234751",
+         "title": "Injection de script (XSS) dans la recherche",
+         "status": "Mitigated",
+         "severity": "Medium",
+         "type": "Falsification",
+         "description": "Le texte recherché est réaffiché dans la page.",
+         "mitigation": "En place : échappement automatique de Jinja, aucun filtre safe. Testé avec une balise script : affichée échappée.",
+         "modelType": "STRIDE",
+         "new": false,
+         "number": 8,
+         "score": ""
+        }
+       ],
+       "handlesCardPayment": false,
+       "handlesGoodsOrServices": false,
+       "isWebApplication": true,
+       "privilegeLevel": ""
+      }
+     },
+     {
+      "position": {
+       "x": 960,
+       "y": 260
+      },
+      "size": {
+       "width": 130,
+       "height": 60
+      },
+      "attrs": {
+       "text": {
+        "text": "Base SQLite"
+       },
+       "topLine": {
+        "stroke": "red",
+        "strokeWidth": 2.5,
+        "strokeDasharray": null
+       },
+       "bottomLine": {
+        "stroke": "red",
+        "strokeWidth": 2.5,
+        "strokeDasharray": null
+       }
+      },
+      "visible": true,
+      "shape": "store",
+      "id": "7b8ae752-f696-5bc3-9d24-eca63407bf9d",
+      "zIndex": 2,
+      "data": {
+       "type": "tm.Store",
+       "name": "Base SQLite",
+       "description": "app/instance/gestion_projet.db",
+       "outOfScope": false,
+       "isTrustBoundary": false,
+       "reasonOutOfScope": "",
+       "hasOpenThreats": true,
+       "threats": [
+        {
+         "id": "cc766376-de4b-5d18-b4a1-6466d62f318b",
+         "title": "Vol du fichier de base",
+         "status": "Open",
+         "severity": "Medium",
+         "type": "Divulgation d'information",
+         "description": "instance/gestion_projet.db est un simple fichier : une copie livre salaires et évaluations en clair. Les mots de passe, eux, sont hachés.",
+         "mitigation": "À faire : droits d'accès restreints sur le fichier, chiffrement du disque et des sauvegardes.",
+         "modelType": "STRIDE",
+         "new": false,
+         "number": 9,
+         "score": ""
+        }
+       ],
+       "isALog": false,
+       "isEncrypted": false,
+       "isSigned": false,
+       "storesCredentials": true,
+       "storesInventory": false
+      }
+     },
+     {
+      "shape": "flow",
+      "attrs": {
+       "line": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "targetMarker": {
+         "name": "block"
+        },
+        "sourceMarker": {
+         "name": ""
+        },
+        "strokeDasharray": null
+       }
+      },
+      "width": 200,
+      "height": 100,
+      "zIndex": 10,
+      "connector": "smooth",
+      "data": {
+       "type": "tm.Flow",
+       "name": "Connexion, recherche",
+       "description": "",
+       "outOfScope": false,
+       "isTrustBoundary": false,
+       "reasonOutOfScope": "",
+       "hasOpenThreats": false,
+       "threats": [],
+       "isBidirectional": false,
+       "isEncrypted": false,
+       "isPublicNetwork": true,
+       "protocol": "HTTP"
+      },
+      "labels": [
+       "Connexion, recherche"
+      ],
+      "id": "30b9f274-448d-539c-9afb-6397c417ec2e",
+      "source": {
+       "cell": "b134412e-8d89-57b3-8dab-bf794475448d"
+      },
+      "target": {
+       "cell": "eb0340f7-055f-5186-9dae-39dbff8cab1f"
+      },
+      "vertices": []
+     },
+     {
+      "shape": "flow",
+      "attrs": {
+       "line": {
+        "stroke": "red",
+        "strokeWidth": 2.5,
+        "targetMarker": {
+         "name": "block"
+        },
+        "sourceMarker": {
+         "name": ""
+        },
+        "strokeDasharray": null
+       }
+      },
+      "width": 200,
+      "height": 100,
+      "zIndex": 10,
+      "connector": "smooth",
+      "data": {
+       "type": "tm.Flow",
+       "name": "Connexion, salaires",
+       "description": "",
+       "outOfScope": false,
+       "isTrustBoundary": false,
+       "reasonOutOfScope": "",
+       "hasOpenThreats": true,
+       "threats": [
+        {
+         "id": "9f9e377d-5dcc-534d-84ab-36e91d57164b",
+         "title": "Interception du mot de passe et du cookie",
+         "status": "Open",
+         "severity": "High",
+         "type": "Divulgation d'information",
+         "description": "Échanges en HTTP. Testé : le cookie est HttpOnly mais n'a ni Secure ni SameSite. Concerne aussi le flux Employé. Sans effet tant que l'appli reste sur 127.0.0.1.",
+         "mitigation": "À faire avant tout déploiement : HTTPS, SESSION_COOKIE_SECURE=True, SESSION_COOKIE_SAMESITE='Lax', HSTS.",
+         "modelType": "STRIDE",
+         "new": false,
+         "number": 10,
+         "score": ""
+        }
+       ],
+       "isBidirectional": false,
+       "isEncrypted": false,
+       "isPublicNetwork": true,
+       "protocol": "HTTP"
+      },
+      "labels": [
+       "Connexion, salaires"
+      ],
+      "id": "69f759ca-3f29-55ba-9457-fc6842f8888a",
+      "source": {
+       "cell": "68c3d37f-98af-56fe-8d4e-bbb670ac7fbb"
+      },
+      "target": {
+       "cell": "eb0340f7-055f-5186-9dae-39dbff8cab1f"
+      },
+      "vertices": []
+     },
+     {
+      "shape": "flow",
+      "attrs": {
+       "line": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "targetMarker": {
+         "name": "block"
+        },
+        "sourceMarker": {
+         "name": ""
+        },
+        "strokeDasharray": null
+       }
+      },
+      "width": 200,
+      "height": 100,
+      "zIndex": 10,
+      "connector": "smooth",
+      "data": {
+       "type": "tm.Flow",
+       "name": "Requêtes paramétrées",
+       "description": "",
+       "outOfScope": false,
+       "isTrustBoundary": false,
+       "reasonOutOfScope": "",
+       "hasOpenThreats": false,
+       "threats": [
+        {
+         "id": "032b9c73-286f-51c6-8306-4ff6e4618c03",
+         "title": "Injection SQL (appli Flask)",
+         "status": "Mitigated",
+         "severity": "Critical",
+         "type": "Falsification",
+         "description": "Du SQL saisi dans la connexion ou la recherche modifie la requête.",
+         "mitigation": "En place : requêtes paramétrées partout. Testé : dupont' --  et ' OR '1'='1 échouent.",
+         "modelType": "STRIDE",
+         "new": false,
+         "number": 11,
+         "score": ""
+        }
+       ],
+       "isBidirectional": false,
+       "isEncrypted": false,
+       "isPublicNetwork": false,
+       "protocol": "SQLite"
+      },
+      "labels": [
+       "Requêtes paramétrées"
+      ],
+      "id": "1a29a2cb-3b7d-5d46-b13e-83612410e5d1",
+      "source": {
+       "cell": "eb0340f7-055f-5186-9dae-39dbff8cab1f"
+      },
+      "target": {
+       "cell": "7b8ae752-f696-5bc3-9d24-eca63407bf9d"
+      },
+      "vertices": []
+     }
+    ]
+   },
+   {
+    "id": 1,
+    "title": "2 - Simulateur SQLi",
+    "diagramType": "STRIDE",
+    "placeholder": "New STRIDE diagram description",
+    "description": "Labo volontairement vulnérable",
+    "thumbnail": "./public/content/images/thumbnail.stride.jpg",
+    "version": "2.6.2",
+    "cells": [
+     {
+      "shape": "trust-boundary-curve",
+      "width": 200,
+      "height": 100,
+      "zIndex": -1,
+      "connector": "smooth",
+      "data": {
+       "type": "tm.Boundary",
+       "name": "Navigateur / Serveur",
+       "description": "",
+       "isTrustBoundary": true,
+       "hasOpenThreats": false
+      },
+      "labels": [
+       "Navigateur / Serveur"
+      ],
+      "id": "4e9fb960-3e92-5f3b-9f3a-3c377f068fb0",
+      "source": {
+       "x": 250,
+       "y": 170
+      },
+      "target": {
+       "x": 250,
+       "y": 740
+      }
+     },
+     {
+      "position": {
+       "x": 80,
+       "y": 270
+      },
+      "size": {
+       "width": 112,
+       "height": 60
+      },
+      "attrs": {
+       "text": {
+        "text": "Visiteur"
+       },
+       "body": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "strokeDasharray": null
+       }
+      },
+      "visible": true,
+      "shape": "actor",
+      "id": "409cbd94-a982-51e9-97fd-a4c9d3d9dc17",
+      "zIndex": 2,
+      "data": {
+       "type": "tm.Actor",
+       "name": "Visiteur",
+       "description": "",
+       "outOfScope": false,
+       "isTrustBoundary": false,
+       "reasonOutOfScope": "",
+       "hasOpenThreats": false,
+       "threats": [],
+       "providesAuthentication": false
+      }
+     },
+     {
+      "position": {
+       "x": 480,
+       "y": 60
+      },
+      "size": {
+       "width": 90,
+       "height": 90
+      },
+      "attrs": {
+       "text": {
+        "text": "index.php"
+       },
+       "body": {
+        "stroke": "red",
+        "strokeWidth": 2.5,
+        "strokeDasharray": null
+       }
+      },
+      "visible": true,
+      "shape": "process",
+      "id": "e1d0c626-f16a-5bc4-9a1f-5e71c903af67",
+      "zIndex": 2,
+      "data": {
+       "type": "tm.Process",
+       "name": "index.php",
+       "description": "Login volontairement vulnérable",
+       "outOfScope": false,
+       "isTrustBoundary": false,
+       "reasonOutOfScope": "",
+       "hasOpenThreats": true,
+       "threats": [
+        {
+         "id": "52fcdd03-8474-58ad-bb12-6bdc7ff9ea52",
+         "title": "Contournement de la connexion",
+         "status": "Open",
+         "severity": "Critical",
+         "type": "Usurpation d'identité",
+         "description": "index.php:26-28 : login et mot de passe concaténés dans le SQL. bob' --  connecte sans mot de passe, OR 1='1 renvoie les quatre comptes. Preuves : captures 3-01 et 3-02 du dépôt.",
+         "mitigation": "À faire : requête préparée, comme dans secure.php.",
+         "modelType": "STRIDE",
+         "new": false,
+         "number": 12,
+         "score": ""
+        }
+       ],
+       "handlesCardPayment": false,
+       "handlesGoodsOrServices": false,
+       "isWebApplication": true,
+       "privilegeLevel": ""
+      }
+     },
+     {
+      "position": {
+       "x": 480,
+       "y": 255
+      },
+      "size": {
+       "width": 90,
+       "height": 90
+      },
+      "attrs": {
+       "text": {
+        "text": "compte.php"
+       },
+       "body": {
+        "stroke": "red",
+        "strokeWidth": 2.5,
+        "strokeDasharray": null
+       }
+      },
+      "visible": true,
+      "shape": "process",
+      "id": "b28f8533-5d7a-54c4-a2f3-2bc834322b8d",
+      "zIndex": 2,
+      "data": {
+       "type": "tm.Process",
+       "name": "compte.php",
+       "description": "Recherche de compte volontairement vulnérable",
+       "outOfScope": false,
+       "isTrustBoundary": false,
+       "reasonOutOfScope": "",
+       "hasOpenThreats": true,
+       "threats": [
+        {
+         "id": "09cd6ea2-649f-5a1a-9e56-252eb47f8093",
+         "title": "Erreurs SQL affichées au client",
+         "status": "Open",
+         "severity": "Medium",
+         "type": "Divulgation d'information",
+         "description": "compte.php:29 et 60 : l'erreur MySQL brute est renvoyée et aide l'attaquant à construire son injection. Preuve : capture 3-07.",
+         "mitigation": "À faire : message générique, détail dans un journal serveur.",
+         "modelType": "STRIDE",
+         "new": false,
+         "number": 13,
+         "score": ""
+        },
+        {
+         "id": "ce885690-aedf-5398-afc0-5c5564ece36f",
+         "title": "Blocage de la base par sleep()",
+         "status": "Open",
+         "severity": "Medium",
+         "type": "Déni de service",
+         "description": "compte.php:26 : id=1-sleep(3) bloque la requête environ 12 s, car sleep est évalué pour chaque ligne. Preuve : captures 3-03.",
+         "mitigation": "À faire : requête préparée, id forcé en entier, durée maximale des requêtes.",
+         "modelType": "STRIDE",
+         "new": false,
+         "number": 14,
+         "score": ""
+        }
+       ],
+       "handlesCardPayment": false,
+       "handlesGoodsOrServices": false,
+       "isWebApplication": true,
+       "privilegeLevel": ""
+      }
+     },
+     {
+      "position": {
+       "x": 480,
+       "y": 450
+      },
+      "size": {
+       "width": 90,
+       "height": 90
+      },
+      "attrs": {
+       "text": {
+        "text": "secure.php"
+       },
+       "body": {
+        "stroke": "red",
+        "strokeWidth": 2.5,
+        "strokeDasharray": null
+       }
+      },
+      "visible": true,
+      "shape": "process",
+      "id": "240b8bc8-a0dd-5fff-bf20-a03d3ac9b930",
+      "zIndex": 2,
+      "data": {
+       "type": "tm.Process",
+       "name": "secure.php",
+       "description": "Version sécurisée (PDO + bcrypt)",
+       "outOfScope": false,
+       "isTrustBoundary": false,
+       "reasonOutOfScope": "",
+       "hasOpenThreats": true,
+       "threats": [
+        {
+         "id": "5979f9c0-c171-54ed-ac6b-7b4f80a5c974",
+         "title": "Connexion à la base en root sans mot de passe",
+         "status": "Open",
+         "severity": "High",
+         "type": "Élévation de privilège",
+         "description": "config.php:11-12 mais aussi secure.php:19-20 : même la version sécurisée utilise root. Une seule faille donne tous les droits sur le serveur MariaDB.",
+         "mitigation": "À faire : compte dédié avec mot de passe, droits limités à SELECT sur users_secure, sans FILE ni DROP.",
+         "modelType": "STRIDE",
+         "new": false,
+         "number": 15,
+         "score": ""
+        }
+       ],
+       "handlesCardPayment": false,
+       "handlesGoodsOrServices": false,
+       "isWebApplication": true,
+       "privilegeLevel": ""
+      }
+     },
+     {
+      "position": {
+       "x": 920,
+       "y": 270
+      },
+      "size": {
+       "width": 150,
+       "height": 60
+      },
+      "attrs": {
+       "text": {
+        "text": "MariaDB banque_test"
+       },
+       "topLine": {
+        "stroke": "red",
+        "strokeWidth": 2.5,
+        "strokeDasharray": null
+       },
+       "bottomLine": {
+        "stroke": "red",
+        "strokeWidth": 2.5,
+        "strokeDasharray": null
+       }
+      },
+      "visible": true,
+      "shape": "store",
+      "id": "a935a9a7-0c6c-56ba-ae91-1fc4d1e19656",
+      "zIndex": 2,
+      "data": {
+       "type": "tm.Store",
+       "name": "MariaDB banque_test",
+       "description": "",
+       "outOfScope": false,
+       "isTrustBoundary": false,
+       "reasonOutOfScope": "",
+       "hasOpenThreats": true,
+       "threats": [
+        {
+         "id": "2b72b5e5-7cf9-538b-9717-b627828edb7b",
+         "title": "Mots de passe stockés en clair",
+         "status": "Open",
+         "severity": "High",
+         "type": "Divulgation d'information",
+         "description": "sql/01_install.sql:18-30 : la table users contient les mots de passe en clair. Toute fuite les livre directement.",
+         "mitigation": "À faire : hachage bcrypt ou Argon2, déjà appliqué dans users_secure.",
+         "modelType": "STRIDE",
+         "new": false,
+         "number": 16,
+         "score": ""
+        }
+       ],
+       "isALog": false,
+       "isEncrypted": false,
+       "isSigned": false,
+       "storesCredentials": true,
+       "storesInventory": false
+      }
+     },
+     {
+      "position": {
+       "x": 920,
+       "y": 470
+      },
+      "size": {
+       "width": 150,
+       "height": 60
+      },
+      "attrs": {
+       "text": {
+        "text": "Fichiers serveur"
+       },
+       "topLine": {
+        "stroke": "red",
+        "strokeWidth": 2.5,
+        "strokeDasharray": null
+       },
+       "bottomLine": {
+        "stroke": "red",
+        "strokeWidth": 2.5,
+        "strokeDasharray": null
+       }
+      },
+      "visible": true,
+      "shape": "store",
+      "id": "7b28f435-f745-526c-a3a0-05821b234cc3",
+      "zIndex": 2,
+      "data": {
+       "type": "tm.Store",
+       "name": "Fichiers serveur",
+       "description": "",
+       "outOfScope": false,
+       "isTrustBoundary": false,
+       "reasonOutOfScope": "",
+       "hasOpenThreats": true,
+       "threats": [
+        {
+         "id": "149894bd-79bd-5e9f-9de9-95ec3d76b06e",
+         "title": "Écriture de fichier par INTO OUTFILE",
+         "status": "Open",
+         "severity": "High",
+         "type": "Falsification",
+         "description": "secure_file_priv est vide et le compte root a le droit FILE : MariaDB peut écrire un fichier sur le serveur. Prouvé depuis phpMyAdmin (capture 3-05), non testé depuis compte.php.",
+         "mitigation": "À faire : retirer le droit FILE au compte applicatif, régler secure_file_priv.",
+         "modelType": "STRIDE",
+         "new": false,
+         "number": 17,
+         "score": ""
+        }
+       ],
+       "isALog": false,
+       "isEncrypted": false,
+       "isSigned": false,
+       "storesCredentials": true,
+       "storesInventory": false
+      }
+     },
+     {
+      "shape": "flow",
+      "attrs": {
+       "line": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "targetMarker": {
+         "name": "block"
+        },
+        "sourceMarker": {
+         "name": ""
+        },
+        "strokeDasharray": null
+       }
+      },
+      "width": 200,
+      "height": 100,
+      "zIndex": 10,
+      "connector": "smooth",
+      "data": {
+       "type": "tm.Flow",
+       "name": "Login (POST)",
+       "description": "",
+       "outOfScope": false,
+       "isTrustBoundary": false,
+       "reasonOutOfScope": "",
+       "hasOpenThreats": false,
+       "threats": [],
+       "isBidirectional": false,
+       "isEncrypted": false,
+       "isPublicNetwork": true,
+       "protocol": "HTTP"
+      },
+      "labels": [
+       "Login (POST)"
+      ],
+      "id": "ae1a78af-755a-56b5-b8c1-7f51fc4c4fd5",
+      "source": {
+       "cell": "409cbd94-a982-51e9-97fd-a4c9d3d9dc17"
+      },
+      "target": {
+       "cell": "e1d0c626-f16a-5bc4-9a1f-5e71c903af67"
+      },
+      "vertices": []
+     },
+     {
+      "shape": "flow",
+      "attrs": {
+       "line": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "targetMarker": {
+         "name": "block"
+        },
+        "sourceMarker": {
+         "name": ""
+        },
+        "strokeDasharray": null
+       }
+      },
+      "width": 200,
+      "height": 100,
+      "zIndex": 10,
+      "connector": "smooth",
+      "data": {
+       "type": "tm.Flow",
+       "name": "id (GET)",
+       "description": "",
+       "outOfScope": false,
+       "isTrustBoundary": false,
+       "reasonOutOfScope": "",
+       "hasOpenThreats": false,
+       "threats": [],
+       "isBidirectional": false,
+       "isEncrypted": false,
+       "isPublicNetwork": true,
+       "protocol": "HTTP"
+      },
+      "labels": [
+       "id (GET)"
+      ],
+      "id": "187c2e6a-ac72-5bc7-8cf7-560a7930bd25",
+      "source": {
+       "cell": "409cbd94-a982-51e9-97fd-a4c9d3d9dc17"
+      },
+      "target": {
+       "cell": "b28f8533-5d7a-54c4-a2f3-2bc834322b8d"
+      },
+      "vertices": []
+     },
+     {
+      "shape": "flow",
+      "attrs": {
+       "line": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "targetMarker": {
+         "name": "block"
+        },
+        "sourceMarker": {
+         "name": ""
+        },
+        "strokeDasharray": null
+       }
+      },
+      "width": 200,
+      "height": 100,
+      "zIndex": 10,
+      "connector": "smooth",
+      "data": {
+       "type": "tm.Flow",
+       "name": "Login (POST) ",
+       "description": "",
+       "outOfScope": false,
+       "isTrustBoundary": false,
+       "reasonOutOfScope": "",
+       "hasOpenThreats": false,
+       "threats": [],
+       "isBidirectional": false,
+       "isEncrypted": false,
+       "isPublicNetwork": true,
+       "protocol": "HTTP"
+      },
+      "labels": [
+       "Login (POST) "
+      ],
+      "id": "adff3784-1cf9-51f2-9941-d8883a093205",
+      "source": {
+       "cell": "409cbd94-a982-51e9-97fd-a4c9d3d9dc17"
+      },
+      "target": {
+       "cell": "240b8bc8-a0dd-5fff-bf20-a03d3ac9b930"
+      },
+      "vertices": []
+     },
+     {
+      "shape": "flow",
+      "attrs": {
+       "line": {
+        "stroke": "red",
+        "strokeWidth": 2.5,
+        "targetMarker": {
+         "name": "block"
+        },
+        "sourceMarker": {
+         "name": ""
+        },
+        "strokeDasharray": null
+       }
+      },
+      "width": 200,
+      "height": 100,
+      "zIndex": 10,
+      "connector": "smooth",
+      "data": {
+       "type": "tm.Flow",
+       "name": "SQL concaténé",
+       "description": "",
+       "outOfScope": false,
+       "isTrustBoundary": false,
+       "reasonOutOfScope": "",
+       "hasOpenThreats": true,
+       "threats": [
+        {
+         "id": "d31d3462-83a0-5e99-8996-82b469b67017",
+         "title": "Requêtes empilées DROP et UPDATE",
+         "status": "Open",
+         "severity": "Critical",
+         "type": "Falsification",
+         "description": "index.php:31 : multi_query exécute plusieurs requêtes. Suppression de la table account et changement du mot de passe admin. Preuves : captures 3-08 et 3-09.",
+         "mitigation": "À faire : requête préparée et abandon de multi_query.",
+         "modelType": "STRIDE",
+         "new": false,
+         "number": 18,
+         "score": ""
+        }
+       ],
+       "isBidirectional": false,
+       "isEncrypted": false,
+       "isPublicNetwork": false,
+       "protocol": "MySQL"
+      },
+      "labels": [
+       "SQL concaténé"
+      ],
+      "id": "3dbf0733-a636-508f-8de5-df4320340f7b",
+      "source": {
+       "cell": "e1d0c626-f16a-5bc4-9a1f-5e71c903af67"
+      },
+      "target": {
+       "cell": "a935a9a7-0c6c-56ba-ae91-1fc4d1e19656"
+      },
+      "vertices": []
+     },
+     {
+      "shape": "flow",
+      "attrs": {
+       "line": {
+        "stroke": "red",
+        "strokeWidth": 2.5,
+        "targetMarker": {
+         "name": "block"
+        },
+        "sourceMarker": {
+         "name": ""
+        },
+        "strokeDasharray": null
+       }
+      },
+      "width": 200,
+      "height": 100,
+      "zIndex": 10,
+      "connector": "smooth",
+      "data": {
+       "type": "tm.Flow",
+       "name": "SQL concaténé (id)",
+       "description": "",
+       "outOfScope": false,
+       "isTrustBoundary": false,
+       "reasonOutOfScope": "",
+       "hasOpenThreats": true,
+       "threats": [
+        {
+         "id": "22a4566a-10d1-515d-be95-5c18d30d9792",
+         "title": "Vol de données par UNION",
+         "status": "Open",
+         "severity": "Critical",
+         "type": "Divulgation d'information",
+         "description": "compte.php:26 : id concaténé sans contrôle. UNION affiche tous les mots de passe, information_schema toute la structure. Preuves : captures 3-04 et 3-06.",
+         "mitigation": "À faire : requête préparée et id forcé en entier.",
+         "modelType": "STRIDE",
+         "new": false,
+         "number": 19,
+         "score": ""
+        }
+       ],
+       "isBidirectional": false,
+       "isEncrypted": false,
+       "isPublicNetwork": false,
+       "protocol": "MySQL"
+      },
+      "labels": [
+       "SQL concaténé (id)"
+      ],
+      "id": "5f2f98d7-010a-5b8d-b019-77241a94e44a",
+      "source": {
+       "cell": "b28f8533-5d7a-54c4-a2f3-2bc834322b8d"
+      },
+      "target": {
+       "cell": "a935a9a7-0c6c-56ba-ae91-1fc4d1e19656"
+      },
+      "vertices": []
+     },
+     {
+      "shape": "flow",
+      "attrs": {
+       "line": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "targetMarker": {
+         "name": "block"
+        },
+        "sourceMarker": {
+         "name": ""
+        },
+        "strokeDasharray": null
+       }
+      },
+      "width": 200,
+      "height": 100,
+      "zIndex": 10,
+      "connector": "smooth",
+      "data": {
+       "type": "tm.Flow",
+       "name": "Requête préparée",
+       "description": "",
+       "outOfScope": false,
+       "isTrustBoundary": false,
+       "reasonOutOfScope": "",
+       "hasOpenThreats": false,
+       "threats": [
+        {
+         "id": "df4808d1-3745-5222-8ab3-0240a7f751be",
+         "title": "Injection SQL (version sécurisée)",
+         "status": "Mitigated",
+         "severity": "Critical",
+         "type": "Falsification",
+         "description": "Mêmes attaques que sur index.php.",
+         "mitigation": "En place (secure.php:33 et 38) : PDO avec paramètre lié et émulation désactivée. Échec des attaques constaté dans le compte rendu du dépôt.",
+         "modelType": "STRIDE",
+         "new": false,
+         "number": 20,
+         "score": ""
+        }
+       ],
+       "isBidirectional": false,
+       "isEncrypted": false,
+       "isPublicNetwork": false,
+       "protocol": "MySQL"
+      },
+      "labels": [
+       "Requête préparée"
+      ],
+      "id": "5ee58a87-c6b4-5991-851c-46d8fdebbcb1",
+      "source": {
+       "cell": "240b8bc8-a0dd-5fff-bf20-a03d3ac9b930"
+      },
+      "target": {
+       "cell": "a935a9a7-0c6c-56ba-ae91-1fc4d1e19656"
+      },
+      "vertices": []
+     },
+     {
+      "shape": "flow",
+      "attrs": {
+       "line": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "targetMarker": {
+         "name": "block"
+        },
+        "sourceMarker": {
+         "name": ""
+        },
+        "strokeDasharray": null
+       }
+      },
+      "width": 200,
+      "height": 100,
+      "zIndex": 10,
+      "connector": "smooth",
+      "data": {
+       "type": "tm.Flow",
+       "name": "INTO OUTFILE",
+       "description": "",
+       "outOfScope": false,
+       "isTrustBoundary": false,
+       "reasonOutOfScope": "",
+       "hasOpenThreats": false,
+       "threats": [],
+       "isBidirectional": false,
+       "isEncrypted": false,
+       "isPublicNetwork": false,
+       "protocol": ""
+      },
+      "labels": [
+       "INTO OUTFILE"
+      ],
+      "id": "b7036e77-456f-56b4-bdef-fb4ebf35e4a3",
+      "source": {
+       "cell": "a935a9a7-0c6c-56ba-ae91-1fc4d1e19656"
+      },
+      "target": {
+       "cell": "7b28f435-f745-526c-a3a0-05821b234cc3"
+      },
+      "vertices": []
+     }
+    ]
+   }
+  ],
+  "diagramTop": 2,
+  "reviewer": "",
+  "threatTop": 20
+ }
+}
